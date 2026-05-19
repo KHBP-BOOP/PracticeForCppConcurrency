@@ -1,8 +1,5 @@
-//explict
-//amount < 0
-//
-//
-
+//单参数构造函数 声明中写出explict，实现无需
+//未考虑amount < 0的异常情况
 
 
 #include "Class.h"
