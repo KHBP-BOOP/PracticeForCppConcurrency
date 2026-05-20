@@ -2,6 +2,7 @@
 
 #include <mutex>
 #include <chrono>
+#include <condition_variable>
 
 class Account {
 public:
@@ -15,6 +16,8 @@ public:
 private:
     mutable std::mutex mtx;              // 互斥量，mutable 允许 const 方法加锁
     int balance;
+    std::condition_variable cv_balance;
+
 };
 
 // 从 from 账户转账 amount 到 to 账户，使用 scoped_lock 同时锁定两个互斥量

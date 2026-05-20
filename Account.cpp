@@ -2,7 +2,7 @@
 //未考虑amount < 0的异常情况
 
 
-#include "Class.h"
+#include "Account.h"
 #include <stdexcept>
 #include "thread_safe_queue.hpp"
 
@@ -29,6 +29,25 @@ int Account::get_balance() const {
     std::scoped_lock sl{mtx};
     return balance;
 }
+
+
+bool Account::try_withdraw(int amount, std::chrono::milliseconds timeout) {// 限时取款，使用 unique_lock
+    std::unique_lock ul{mtx};
+    if (balance < amount) {
+        return false;
+    }
+
+    bool success = false;
+    std::jthread withdrawThread{[]{ success = withdraw(amount); }};
+
+    std::chrono::time_point<std::chrono::system_clock, std::chrono::milliseconds> timeToContinue = std::chrono::system_clock::now() + std::chrono::milliseconds(500);
+    return cv_balance.wait_until(ul, timeToContinue, success);
+    
+}
+
+
+
+
 
 
 

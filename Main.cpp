@@ -1,13 +1,17 @@
 #include <mutex>
 #include <thread>
+#include <future>
+
 #include <string_view>
 #include <ranges>
 #include <iostream>
-#include <future>
 #include <cmath>
 
+#include <chrono>
+#include <ratio>
+
 #include "thread_safe_queue.hpp"
-#include "TaskProcessor.hpp"
+
 
 extern void consumer(thread_safe_queue<int>&);
 extern void producer(thread_safe_queue<int>&);
@@ -32,6 +36,13 @@ public:
 
 
 int main() {
+
+    std::chrono::duration<float, std::ratio<60, 1>> dut_minute_float{std::chrono::duration<float, std::ratio<60, 1>>(5.0)};
+    std::cout << dut_minute_float.count() << std::endl;
+
+    std::chrono::time_point<std::chrono::steady_clock, std::chrono::duration<long, std::ratio<1, 1>>> start_point{std::chrono::high_resolution_clock::now()};
+
+    
 
 
 

@@ -23,7 +23,7 @@ struct AnalysisReport {
 };
 
 
-mutable std::mutex shutdown_mtx;
+std::mutex shutdown_mtx;
 std::condition_variable cv_shutdown;
 bool is_shutdown = false;
 
@@ -54,7 +54,7 @@ void GatewayPipeline() {
     std::promise<std::string> PromReceiveKey;
     std::future<std::string> FutReceiveKey{PromReceiveKey.get_future()};
 
-    std::future<std::string> Stage1 = std::async(std::launch::async, [](std::future fut) -> std::string {
+    std::future<std::string> Stage1 = std::async(std::launch::async, [](std::future<std::string> fut) -> std::string {
         fut.get();
         // start receiving
         // ...
@@ -70,7 +70,7 @@ void GatewayPipeline() {
     
     std::packaged_task<AnalysisReport(std::string)> TaskGetReport{parseData};
     std::future<AnalysisReport> FutGetReport = TaskGetReport.get_future();
-    std::jthread getReportThread`{std::move(TaskGetReport), Stage1.get()};
+    std::jthread getReportThread{std::move(TaskGetReport), Stage1.get()};
 
     std::shared_future<AnalysisReport> ShaFutGetReport = FutGetReport.share();
     std::jthread logThread{LogModule, ShaFutGetReport};
